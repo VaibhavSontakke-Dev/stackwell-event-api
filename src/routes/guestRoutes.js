@@ -27,15 +27,13 @@ const optionalText = (field, label, max = 150) =>
 const guestRules = [
   requiredText('fullName', 'Full name'),
   body('mobileNumber')
-    .isString().withMessage('Mobile number is required').bail()
+    .optional({ values: 'falsy' })
+    .isString().withMessage('Mobile number must be text').bail()
     .customSanitizer((value) => value.replace(/[\s()-]/g, ''))
-    .notEmpty().withMessage('Mobile number is required').bail()
     .matches(/^\+?\d{10,15}$/).withMessage('Enter a valid mobile number (10 to 15 digits)'),
-  requiredText('city', 'City / village'),
   optionalText('organization', 'Organization'),
-  optionalText('designation', 'Designation'),
   body('guestCategory')
-    .isString().withMessage('Guest category is required').bail()
+    .optional({ values: 'falsy' })
     .isIn(GUEST_CATEGORIES).withMessage('Select a valid guest category'),
   body('numberOfPersons')
     .default(1)

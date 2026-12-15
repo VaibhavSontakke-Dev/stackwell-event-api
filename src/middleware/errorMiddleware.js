@@ -34,9 +34,10 @@ export function errorHandler(err, req, res, next) {
   console.error(err);
 
   if (isDatabaseUnavailable(err)) {
+    const outcome = req.originalUrl.startsWith('/api/auth') ? '' : ' The guest was not saved.';
     return res.status(503).json({
       success: false,
-      message: 'The database is unavailable. The guest was not saved. Please try again.',
+      message: `The database is unavailable.${outcome} Please try again.`,
     });
   }
 
