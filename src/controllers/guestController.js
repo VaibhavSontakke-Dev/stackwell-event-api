@@ -1,5 +1,6 @@
 import Guest from '../models/Guest.js';
 
+
 // Pick fields explicitly: guestId, status and timestamps are server-controlled.
 const editableFields = ({
   fullName,
