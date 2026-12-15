@@ -1,12 +1,12 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
-import { login } from '../controllers/authController.js';
+import { login, logout } from '../controllers/authController.js';
 import { handleValidation } from '../middleware/errorMiddleware.js';
 
 const loginRules = [
   body('username')
     .isString().withMessage('Username is required').bail()
-    .trim()
+    .customSanitizer((value) => value.replace(/\s/g, '')) // "User 1" also works
     .toLowerCase()
     .notEmpty().withMessage('Username is required'),
   body('password')
@@ -17,5 +17,6 @@ const loginRules = [
 const router = Router();
 
 router.post('/login', loginRules, handleValidation, login);
+router.post('/logout', logout);
 
 export default router;
