@@ -5,17 +5,13 @@ import Guest from '../models/Guest.js';
 const editableFields = ({
   fullName,
   mobileNumber,
-  city,
   organization,
-  designation,
   guestCategory,
   numberOfPersons,
 }) => ({
   fullName,
   mobileNumber,
-  city,
   organization,
-  designation,
   guestCategory,
   numberOfPersons,
 });
