@@ -2,15 +2,29 @@ import mongoose from 'mongoose';
 
 const DB_NAME = 'inauguration_event';
 
-export async function connectDatabase() {
+let connecting;
+
+/**
+ * Connects once and reuses that connection. On Vercel this runs on every request,
+ * so a failed attempt is forgotten and the next request tries again.
+ */
+export function connectDatabase() {
+  connecting ??= connect().catch((err) => {
+    connecting = undefined;
+    throw err;
+  });
+  return connecting;
+}
+
+mongoose.connection.on('disconnected', () => console.warn('MongoDB disconnected'));
+mongoose.connection.on('reconnected', () => console.log('MongoDB reconnected'));
+
+async function connect() {
   const uri = process.env.MONGODB_URI;
 
   if (!uri || uri === 'YOUR_MONGODB_CONNECTION_STRING') {
-    throw new Error('MONGODB_URI is not set. Add your connection string to event-api/.env');
+    throw new Error('MONGODB_URI is not set. Add your connection string to event-api/.env (or the Vercel project settings)');
   }
-
-  mongoose.connection.on('disconnected', () => console.warn('MongoDB disconnected'));
-  mongoose.connection.on('reconnected', () => console.log('MongoDB reconnected'));
 
   await mongoose.connect(uri, {
     dbName: DB_NAME,
