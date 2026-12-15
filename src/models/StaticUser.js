@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { nextSequence } from './Counter.js';
 
-// Accounts for the optional login. They are added with `npm run seed:users`;
+// Accounts for the login page. They are added with `npm run seed:users`;
 // the API only ever reads them.
 const staticUserSchema = new mongoose.Schema(
   {

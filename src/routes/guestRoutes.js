@@ -7,6 +7,7 @@ import {
   registerGuest,
   updateGuest,
 } from '../controllers/guestController.js';
+import { requireLogin } from '../middleware/authMiddleware.js';
 import { handleValidation } from '../middleware/errorMiddleware.js';
 import { GUEST_CATEGORIES, MAX_PERSONS } from '../models/Guest.js';
 
@@ -43,6 +44,8 @@ const guestRules = [
 ];
 
 const router = Router();
+
+router.use(requireLogin);
 
 router.post('/', guestRules, handleValidation, registerGuest);
 router.get('/', listGuests);

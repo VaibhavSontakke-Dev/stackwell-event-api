@@ -1,3 +1,5 @@
+import { readToken } from '../middleware/authMiddleware.js';
+import { endSession, startSession } from '../models/Session.js';
 import StaticUser from '../models/StaticUser.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
 
@@ -5,7 +7,7 @@ import { hashPassword, verifyPassword } from '../utils/password.js';
 // response time does not reveal which usernames exist.
 const UNKNOWN_USER_HASH = await hashPassword('unknown user');
 
-// Identifies the user only. No other route depends on it: the app works without login.
+// Returns a token, which the guest routes require.
 export async function login(req, res) {
   const { username, password } = req.body;
   const user = await StaticUser.findOne({ username }).select('+password_hash').lean();
@@ -18,6 +20,12 @@ export async function login(req, res) {
   res.json({
     success: true,
     message: 'Logged in successfully',
-    data: { username: user.username, name: user.name },
+    data: { username: user.username, name: user.name, token: await startSession(user._id) },
   });
+}
+
+export async function logout(req, res) {
+  const token = readToken(req);
+  if (token) await endSession(token);
+  res.json({ success: true, message: 'Logged out successfully' });
 }

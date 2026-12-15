@@ -1,43 +1,43 @@
 // Creates the static_users collection, its unique username index and the three
-// accounts below. Run from event-api with: npm run seed:users
+// accounts below, or changes their passwords if they exist. Run from event-api with:
 //
-// Passwords are generated here and shown once; only their hashes are stored. Accounts
-// that already exist are left alone, so running this again is safe. To replace a lost
-// password, delete that user's record and run this again.
+//   npm run seed:users -- <password 1> <password 2> <password 3>
+//
+// Only hashes are stored. The passwords are not in this file because it is on GitHub.
 import 'dotenv/config';
-import { randomInt } from 'node:crypto';
 import mongoose from 'mongoose';
 import { connectDatabase } from '../src/config/database.js';
+import { endUserSessions } from '../src/models/Session.js';
 import StaticUser from '../src/models/StaticUser.js';
 import { hashPassword } from '../src/utils/password.js';
 
 const USERS = [
-  { username: 'frontdesk1', name: 'Front Desk 1' },
-  { username: 'frontdesk2', name: 'Front Desk 2' },
-  { username: 'frontdesk3', name: 'Front Desk 3' },
+  { username: 'user1', name: 'User 1' },
+  { username: 'user2', name: 'User 2' },
+  { username: 'user3', name: 'User 3' },
 ];
 
-// No characters that are easily confused when read aloud or copied by hand (0/O, 1/l/I).
-const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+const passwords = process.argv.slice(2);
 
-const generatePassword = () =>
-  Array.from({ length: 14 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
+if (passwords.length !== USERS.length || passwords.some((password) => !password)) {
+  console.error('Usage: npm run seed:users -- <password 1> <password 2> <password 3>');
+  process.exit(1);
+}
 
 try {
   await connectDatabase();
   await StaticUser.init(); // the unique username index must exist before adding users
 
-  for (const { username, name } of USERS) {
-    if (await StaticUser.exists({ username })) {
-      console.log(`${username}: already exists, not changed`);
-      continue;
-    }
-    const password = generatePassword();
-    await StaticUser.create({ username, name, password_hash: await hashPassword(password) });
-    console.log(`${username}: created, password ${password}`);
+  for (const [index, { username, name }] of USERS.entries()) {
+    const user = (await StaticUser.findOne({ username })) ?? new StaticUser({ username });
+    const outcome = user.isNew ? 'created' : 'updated';
+    user.set({ name, password_hash: await hashPassword(passwords[index]) });
+    await user.save();
+    await endUserSessions(user._id); // anyone using the old password must log in again
+    console.log(`${username}: ${outcome}`);
   }
 } catch (err) {
-  console.error(`Could not add the users: ${err.message}`);
+  console.error(`Could not save the users: ${err.message}`);
   process.exitCode = 1;
 } finally {
   await mongoose.disconnect();
