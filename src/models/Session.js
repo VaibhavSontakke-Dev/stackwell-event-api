@@ -26,12 +26,13 @@ export async function startSession(userId) {
   return token;
 }
 
-export async function isSessionValid(token) {
-  const found = await Session.exists({
+/** Returns the ID of the user the token belongs to, or undefined if it is not valid. */
+export async function findSessionUserId(token) {
+  const session = await Session.findOne({
     token_hash: hashToken(token),
     expires_at: { $gt: new Date() },
-  });
-  return Boolean(found);
+  }).lean();
+  return session?.user_id;
 }
 
 export const endSession = (token) => Session.deleteOne({ token_hash: hashToken(token) });

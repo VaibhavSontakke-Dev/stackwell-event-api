@@ -1,7 +1,7 @@
 import Guest from '../models/Guest.js';
 
 
-// Pick fields explicitly: guestId, status and timestamps are server-controlled.
+// Pick fields explicitly: guestId, createdBy, status and timestamps are server-controlled.
 const editableFields = ({
   fullName,
   mobileNumber,
@@ -23,7 +23,10 @@ const sendNotFound = (res) =>
   res.status(404).json({ success: false, message: 'This guest is no longer in the list.' });
 
 export async function registerGuest(req, res) {
-  const guest = await Guest.create(editableFields(req.body));
+  const guest = await Guest.create({
+    ...editableFields(req.body),
+    createdBy: req.user.username,
+  });
 
   const { _id, __v, deletedAt, ...data } = guest.toObject();
 

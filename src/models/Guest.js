@@ -29,6 +29,9 @@ const guestSchema = new mongoose.Schema(
     guestCategory: { type: String, enum: [...GUEST_CATEGORIES, ''], default: '' },
     numberOfPersons: { type: Number, default: 1, min: 1, max: MAX_PERSONS },
     attendanceStatus: { type: String, default: 'Present' },
+    // Username of the staff member who registered the guest. Empty for guests
+    // registered before this was recorded.
+    createdBy: { type: String, immutable: true, default: '' },
     checkInDate: Date,
     checkInTime: Date,
     // No longer collected. Guests registered earlier keep their values.
