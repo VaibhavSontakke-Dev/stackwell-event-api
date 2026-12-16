@@ -8,13 +8,13 @@ import 'dotenv/config';
 import mongoose from 'mongoose';
 import { connectDatabase } from '../src/config/database.js';
 import { endUserSessions } from '../src/models/Session.js';
-import StaticUser from '../src/models/StaticUser.js';
+import StaticUser, { USERNAME_SUFFIX } from '../src/models/StaticUser.js';
 import { hashPassword } from '../src/utils/password.js';
 
 const USERS = [
-  { username: 'user1', name: 'User 1' },
-  { username: 'user2', name: 'User 2' },
-  { username: 'user3', name: 'User 3' },
+  { username: `user1${USERNAME_SUFFIX}`, name: 'User 1' },
+  { username: `user2${USERNAME_SUFFIX}`, name: 'User 2' },
+  { username: `user3${USERNAME_SUFFIX}`, name: 'User 3' },
 ];
 
 const passwords = process.argv.slice(2);
